@@ -28,7 +28,7 @@ def _get_raw_taskset_space(
         [
             UniformFloatHyperparameter(
                 "learning_rate",
-                lower=1e-9,
+                lower=1e-8,
                 upper=10,
                 log=True,
             ),
@@ -51,8 +51,25 @@ def _get_raw_taskset_space(
                 ),
                 UniformFloatHyperparameter(
                     "epsilon",
-                    lower=1e-12,
+                    lower=1e-10,
                     upper=1000,
+                    log=True,
+                ),
+            ],
+        )
+    if optimizer.split("_")[0] == "adam8p":
+        cs.add(
+            [
+                UniformFloatHyperparameter(
+                    "l1",
+                    lower=1e-8,
+                    upper=10,
+                    log=True,
+                ),
+                UniformFloatHyperparameter(
+                    "l2",
+                    lower=1e-8,
+                    upper=10,
                     log=True,
                 ),
             ],
@@ -61,25 +78,8 @@ def _get_raw_taskset_space(
         cs.add(
             [
                 UniformFloatHyperparameter(
-                    "l1",
-                    lower=1e-9,
-                    upper=10,
-                    log=True,
-                ),
-                UniformFloatHyperparameter(
-                    "l2",
-                    lower=1e-9,
-                    upper=10,
-                    log=True,
-                ),
-            ],
-        )
-    if optimizer.split("_")[0] in ["adam8p"]:
-        cs.add(
-            [
-                UniformFloatHyperparameter(
                     "linear_decay",
-                    lower=1e-8,
+                    lower=1e-7,
                     upper=0.0001,
                     log=True,
                 ),
