@@ -1,7 +1,6 @@
 """A ResultFrame is a mapping from a config to all results for that config."""
 from __future__ import annotations
 
-from itertools import chain
 from typing import Any, Iterator, List, Mapping, Sequence, TypeVar, Union
 from typing_extensions import Literal
 
@@ -95,7 +94,7 @@ class ResultFrame(Mapping[Union[C, F], List[R]]):
         *,
         method: Literal["spearman", "kendalltau", "cosine"] = "spearman",
     ) -> np.ndarray:
-        """The correlation ranksing between stored results.
+        """Calculate rank correlations between stored results.
 
         To calculate the correlations, we select all configs that are present in each
         selected fidelity.
@@ -119,9 +118,15 @@ class ResultFrame(Mapping[Union[C, F], List[R]]):
         # { 1: [a, b, c, ...], 2: [b, c, d, ...], ..., 100: [d, c, e, b, ...] }
         selected = {f: self._ftor[f] for f in at}
 
-        # We get the intersection of configs that are found at all fidelity values
-        # {b, c}
-        common = {result.config for result in chain.from_iterable(selected.values())}
+        if len(selected) < 2:
+            raise ValueError("Select at least two fidelities")
+
+        common = set(self._ctor)
+        for results in selected.values():
+            common.intersection_update(r.config for r in results)
+
+        if len(common) < 2:
+            raise ValueError("Need at least two common configurations")
 
         # Next we prune out the selected fidelities results
         # {1: [b, c], 2: [b, c], ..., 100: [c, b]}
