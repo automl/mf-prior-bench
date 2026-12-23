@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import numpy as np
+import pytest
 from pytest_cases import fixture
 
 from mfpbench.synthetic.hartmann import MFHartmann3BenchmarkGood
@@ -66,3 +68,32 @@ def test_delitem(bench: MFHartmann3BenchmarkGood) -> None:
 
     assert rf[bench.start + 1] == [result12, result22]
     assert rf[config1] == [result11, result12]
+
+
+def test_correlations_partial_overlap(bench: MFHartmann3BenchmarkGood) -> None:
+    a, b, c = bench.sample(3)
+    frame = bench.frame()
+    for config in (a, b, c):
+        frame.add(bench.query(config, at=bench.start))
+    for config in (b, a):
+        frame.add(bench.query(config, at=bench.end))
+
+    expected = bench.frame()
+    for result in frame.results:
+        if result.config != c:
+            expected.add(result)
+
+    np.testing.assert_allclose(frame.correlations(), expected.correlations())
+
+
+def test_correlations_insufficient_overlap(bench: MFHartmann3BenchmarkGood) -> None:
+    a, b = bench.sample(2)
+    frame = bench.frame()
+    frame.add(bench.query(a, at=bench.start))
+    frame.add(bench.query(b, at=bench.end))
+
+    with pytest.raises(ValueError, match="two fidelities"):
+        frame.correlations(at=[bench.start])
+
+    with pytest.raises(ValueError, match="common"):
+        frame.correlations()
