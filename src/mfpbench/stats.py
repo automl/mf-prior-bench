@@ -52,8 +52,8 @@ def cosine(X: np.ndarray) -> np.ndarray:
     results = np.eye(N=len(X), dtype=float)
     idxs = range(len(X))
     for i, j in combinations(idxs, 2):
-        x = X_norm[i, :10]
-        y = X_norm[j, :10]
+        x = X_norm[i]
+        y = X_norm[j]
 
         corr = np.dot(x, y) / (norm(x) * norm(y))
 
